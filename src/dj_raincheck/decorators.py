@@ -20,6 +20,6 @@ def raincheck(func: Callable) -> Callable:
         else:
             function_queue.append((func, args, kwargs))
 
-    func.schedule = schedule
+    func.schedule = schedule  # type: ignore[attr-defined]
 
     return func
