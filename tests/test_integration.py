@@ -142,6 +142,7 @@ def test_multiple(client):
 
 
 def test_run_async(settings, client):
+    settings.RAINCHECK_RUN_ASYNC = True
     execution_threads = []
 
     @raincheck
@@ -183,6 +184,8 @@ def test_run_async(settings, client):
 
 
 def test_immediate(settings, client):
+    settings.RAINCHECK_IMMEDIATE = False
+
     actual = []
     expected = ["before_schedule", "after_schedule", "scheduled_function"]
 

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -6,7 +7,7 @@ from django.core.exceptions import ImproperlyConfigured
 from dj_raincheck.store import function_queue
 
 
-def raincheck(func: Callable) -> Callable:
+def raincheck(func=None, **raincheck_kwargs):
     """Decorator to defer function execution until after the HTTP response is sent. The decorated
     function will have a `schedule()` method that can be called to queue the function for execution.
     """
@@ -14,12 +15,19 @@ def raincheck(func: Callable) -> Callable:
     if "dj_raincheck" not in settings.INSTALLED_APPS:
         raise ImproperlyConfigured("'dj_raincheck' must be in INSTALLED_APPS")
 
-    def schedule(*args, **kwargs):
-        if getattr(settings, "RAINCHECK_IMMEDIATE", False):
-            func(*args, **kwargs)
-        else:
-            function_queue.append((func, args, kwargs))
+    def decorator(_func: Callable) -> Any:
+        def schedule(*args, **kwargs):
+            if getattr(settings, "RAINCHECK_IMMEDIATE", False):
+                return _func(*args, **kwargs)
 
-    func.schedule = schedule  # type: ignore[attr-defined]
+            function_queue.append((_func, args, kwargs))
 
-    return func
+        _func.__raincheck = raincheck_kwargs  # type: ignore
+        _func.schedule = schedule  # type: ignore
+
+        return _func
+
+    if func is None:
+        return decorator
+
+    return decorator(func)
