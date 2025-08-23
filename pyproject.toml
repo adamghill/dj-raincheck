@@ -98,7 +98,7 @@ lint.unfixable = [
 convention = "google"
 
 [tool.ruff.lint.isort]
-known-first-party = ["dj_angles"]
+known-first-party = ["dj_raincheck"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -108,7 +108,7 @@ ban-relative-imports = "all"
 "tests/**/*" = ["PLR2004", "S101", "TID252", "ARG001"]
 
 [tool.pytest.ini_options]
-addopts = "--quiet --failed-first -p no:warnings --no-migrations"
+addopts = "--quiet --failed-first -p no:warnings --no-migrations -m \"not slow\""
 testpaths = [
     "tests"
 ]
