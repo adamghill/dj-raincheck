@@ -16,11 +16,10 @@ def execute_function(func: Callable, *args, **kwargs) -> None:
     This safely executes functions that were queued to run after the HTTP response has been sent.
     Any exceptions raised during execution will be caught and logged, but will not propagate to the caller.
     """
-
     try:
         func(*args, **kwargs)
     except Exception as e:
-        logger.exception(str(e))
+        logger.exception(e)
 
 
 def execute_all_queued_functions(sender, **kwargs) -> None:  # noqa: ARG001

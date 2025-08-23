@@ -94,7 +94,7 @@ def test_missing_arg(client, caplog):
         actual = caplog.records[0]
 
         assert actual.levelname == "ERROR"
-        assert actual.msg == expected
+        assert str(actual.msg) == expected
 
 
 def test_missing_kwarg(client, caplog):
@@ -117,7 +117,7 @@ def test_missing_kwarg(client, caplog):
         actual = caplog.records[0]
 
         assert actual.levelname == "ERROR"
-        assert actual.msg == expected
+        assert str(actual.msg) == expected
 
 
 def test_multiple(client):
