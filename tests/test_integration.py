@@ -219,7 +219,7 @@ def test_immediate(settings, client):
     assert actual == expected
 
 
-@pytest.mark.skip("Skipping this by default since it's so slow")
+@pytest.mark.slow
 def test_slow(client):
     actual = 0
     expected = 2
