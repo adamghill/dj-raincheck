@@ -1,10 +1,10 @@
-# dj-raincheck
+# dj-raincheck ☔️
 
-> Simple asynchronous execution in Django
+> Schedule functions to run after a request in Django without additional infrastructure.
 
-Background tasks are great, but often they are overpowered for the task at hand, and require more complicated setup. `dj-raincheck` is a simpler alternative. It will execute code after the request is complete, without the need for additional background tasks, daemons, or queues.
+Background tasks are great, but they are often overpowered for certain tasks and can require additional services. `dj-raincheck` is a simpler alternative. It will execute code after the request is complete, without the need for additional background tasks, daemons, or queues.
 
-## Installation
+## Installation 💻
 
 ```shell
 uv add dj-raincheck
@@ -14,7 +14,7 @@ OR
 pip install dj-raincheck
 ```
 
-## Usage
+## Usage 🧑‍🔧
 
 1. Add `dj_raincheck` to your `INSTALLED_APPS` in `settings.py`.
 
@@ -65,7 +65,7 @@ class IndexView(View):
         return render(...)
 ```
 
-## Settings
+## Settings ⚙️
 
 ### `RAINCHECK_RUN_ASYNC`
 
@@ -79,6 +79,27 @@ NOTE: This is primarily for debugging purposes. When set to `False`, Django will
 
 NOTE: When set to `True`, functions will execute synchronously during the request/response cycle.
 
-## Inspiration
+## How does this work? ✨
 
-- forked from [django-after-response](https://github.com/defrex/django-after-response)
+1. `dj-raincheck` attaches a callback to the [`request_finished`](https://docs.djangoproject.com/en/stable/ref/signals/#django.core.signals.request_finished) signal provided by Django
+2. Using the `@raincheck` decorator adds a `schedule` function to the original function
+3. Calling `schedule()` queues the original function, args, and kwargs
+4. When the current request is complete, `dj-raincheck` pops all scheduled functions from the queue and starts a new thread for each one
+
+## Drawbacks 😢
+
+`dj-raincheck` does not persist data to the disk or a database, so there are no guarantees if will be executed if the current request thread hangs or dies.
+
+This is an explicit design trade-off to provide operational simplicity. `dj-raincheck` is useful for "fire-and-forget" tasks which, if they happen to fail, would be ok. If an application requires transactional guarantees, I recommend using [django-tasks](https://github.com/RealOrangeOne/django-tasks) instead.
+
+## Supported Webservers 🕸️
+
+- ✅ Django development server
+- ✅ `gunicorn`
+- 🤷 `uWSGI` (might require [enabling threads](https://uwsgi-docs.readthedocs.io/en/latest/WSGIquickstart.html#a-note-on-python-threads))
+
+Please make a PR for other production webservers with your findings.
+
+## Inspiration 🙏
+
+- Forked from [django-after-response](https://github.com/defrex/django-after-response)
