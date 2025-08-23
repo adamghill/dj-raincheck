@@ -2,11 +2,7 @@
 
 > Simple asynchronous execution in Django
 
-Background tasks are great, but often they are overpowered for the task at hand, and require more complicated setup.
-
-`dj-raincheck` is a simpler alternative. It will execute code after the request is complete, without the need for additional background tasks, daemons, or queues.
-
-NOTE: `dj-raincheck` is a fork of [django-after-response](https://github.com/defrex/django-after-response) which fixes a few bugs, provides a more modern Python package, and support for newer Django versions.
+Background tasks are great, but often they are overpowered for the task at hand, and require more complicated setup. `dj-raincheck` is a simpler alternative. It will execute code after the request is complete, without the need for additional background tasks, daemons, or queues.
 
 ## Installation
 
@@ -82,3 +78,7 @@ NOTE: This is primarily for debugging purposes. When set to `False`, Django will
 `False` by default. Set to `True` to execute scheduled functions immediately when `schedule()` is called, rather than queuing them to run after the response is completed.
 
 NOTE: When set to `True`, functions will execute synchronously during the request/response cycle.
+
+## Inspiration
+
+- forked from [django-after-response](https://github.com/defrex/django-after-response)
