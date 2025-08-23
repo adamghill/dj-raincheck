@@ -1,6 +1,6 @@
-# 0.3.1-dev
+# 0.4.0
 
-- Support `@raincheck()` decorator.
+- Support `@raincheck()` as decorator.
 
 # 0.3.0
 
