@@ -7,7 +7,7 @@ from django.core.exceptions import ImproperlyConfigured
 from dj_raincheck.store import function_queue
 
 
-def raincheck(func=None, **raincheck_kwargs):
+def raincheck(func: Callable | None = None, **raincheck_kwargs):
     """Decorator to defer function execution until after the HTTP response is sent. The decorated
     function will have a `schedule()` method that can be called to queue the function for execution.
     """
