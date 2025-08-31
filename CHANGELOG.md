@@ -1,3 +1,7 @@
+# 0.5.0
+
+- Add GitHub Actions.
+
 # 0.4.0
 
 - Support `@raincheck()` as decorator.
