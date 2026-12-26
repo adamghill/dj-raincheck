@@ -4,7 +4,7 @@ authors = [
   { name = "Aron Jones", email = "aron.jones@gmail.com" },
   { name = "Adam Hill", email = "adam@adamghill.com" },
 ]
-version = "0.5.0"
+version = "0.6.0"
 description = "Simple asynchronous execution for Django"
 readme = "README.md"
 license = {file = "LICENSE"}
