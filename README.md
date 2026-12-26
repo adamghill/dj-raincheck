@@ -65,6 +65,30 @@ class IndexView(View):
         return render(...)
 ```
 
+### Transactions
+
+Database changes made by the view are committed before scheduled functions run, including with `ATOMIC_REQUESTS`.
+
+[Outside of a request](#outside-of-a-request-) there is no response to wait for, so inside of a transaction use `transaction.on_commit` to make sure that the function can see the changes.
+
+```python
+from django.db import transaction
+
+with transaction.atomic():
+    order = Order.objects.create()
+    transaction.on_commit(lambda: send_receipt.schedule(order.id))
+```
+
+## Outside of a request ⛺
+
+When there is no current request, `schedule()` starts the function straight away. It still runs in a new thread, unless `RAINCHECK_RUN_ASYNC` is `False`. This happens in:
+
+- management commands and the shell (the process waits for the functions to finish before it exits)
+- scheduled functions that schedule another function
+- `asyncio` tasks that are still running after their request has finished
+- threads started by a view with `threading.Thread`, because Python doesn't tell them which request they belong to (use `contextvars.copy_context().run` as the thread's target, or `asgiref`'s `sync_to_async`, to wait for the request)
+- views called by Django's `AsyncClient` in tests, only for Django 5.0 to 6.0 (requests from an ASGI server and from `Client` are not affected)
+
 ## Settings ⚙️
 
 ### `RAINCHECK_RUN_ASYNC`
@@ -81,10 +105,11 @@ NOTE: When set to `True`, functions will execute synchronously during the reques
 
 ## How does this work? ✨
 
-1. `dj-raincheck` attaches a callback to the [`request_finished`](https://docs.djangoproject.com/en/stable/ref/signals/#django.core.signals.request_finished) signal provided by Django
+1. `dj-raincheck` attaches callbacks to the [`request_started`](https://docs.djangoproject.com/en/stable/ref/signals/#django.core.signals.request_started) and [`request_finished`](https://docs.djangoproject.com/en/stable/ref/signals/#django.core.signals.request_finished) signals provided by Django, and gives each request its own queue
 2. Using the `@raincheck` decorator adds a `schedule` function to the original function
-3. Calling `schedule()` queues the original function, args, and kwargs
-4. When the current request is complete, `dj-raincheck` pops all scheduled functions from the queue and starts a new thread for each one
+3. Calling `schedule()` adds the original function, args, and kwargs to the current request's queue
+4. When the current request is complete, `dj-raincheck` takes all scheduled functions from its queue and starts a new thread for each one
+5. When a function is done, the database connections that its thread opened are closed
 
 ## Drawbacks 😢
 
@@ -96,6 +121,7 @@ This is an explicit design trade-off to provide operational simplicity. `dj-rain
 
 - ✅ Django development server
 - ✅ `gunicorn`
+- ✅ `uvicorn`
 - 🤷 `uWSGI` (might require [enabling threads](https://uwsgi-docs.readthedocs.io/en/latest/WSGIquickstart.html#a-note-on-python-threads))
 
 Please make a PR for other production webservers with your findings.

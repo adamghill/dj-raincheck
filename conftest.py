@@ -1,3 +1,6 @@
+import tempfile
+from pathlib import Path
+
 from django.conf import settings
 
 
@@ -6,6 +9,14 @@ def pytest_configure():
         INSTALLED_APPS=[
             "dj_raincheck",
         ],
+        # A file, because Django never closes connections to an in-memory SQLite database
+        DATABASES={
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": ":memory:",
+                "TEST": {"NAME": str(Path(tempfile.mkdtemp()) / "test.sqlite3")},
+            }
+        },
         TEMPLATES=[
             {
                 "BACKEND": "django.template.backends.django.DjangoTemplates",
