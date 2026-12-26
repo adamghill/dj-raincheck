@@ -1,6 +1,6 @@
 from unittest.mock import Mock
 
-from dj_raincheck.signals import execute_function
+from dj_raincheck.runner import execute_function
 
 
 def test_function():
@@ -27,3 +27,11 @@ def test_function_with_exception(caplog):
     actual = caplog.text
 
     assert expected in actual
+
+
+def test_function_with_func_kwarg():
+    mock_func = Mock()
+
+    execute_function(mock_func, func=1)
+
+    mock_func.assert_called_once_with(func=1)
