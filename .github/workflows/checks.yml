@@ -15,6 +15,10 @@ jobs:
           - "3.12"
           - "3.13"
 
+    # Otherwise `uv` uses the version in `.python-version`
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+
     steps:
       - uses: actions/checkout@v4
 
