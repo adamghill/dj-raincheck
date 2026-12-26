@@ -10,7 +10,6 @@ jobs:
     strategy:
       matrix:
         python-version:
-          - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
@@ -38,7 +37,7 @@ jobs:
       - name: Run pytest
         run: uv run pytest
 
-  # `uv.lock` has an older Django because of Python 3.10, and tasks need Django 6.0+
+  # `uv.lock` has an older Django because of Python 3.11, and tasks need Django 6.0+
   pytest-django-tasks:
     runs-on: ubuntu-latest
 

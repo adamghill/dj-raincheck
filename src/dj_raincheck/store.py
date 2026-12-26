@@ -47,7 +47,7 @@ class RequestQueue:
 
 _current_queue: ContextVar[RequestQueue | None] = ContextVar("dj_raincheck_queue", default=None)
 
-# Django 5.0 to 6.0 runs `request_started` receivers in their own `asyncio` task under ASGI, so a context
+# Django 5.2 and 6.0 run `request_started` receivers in their own `asyncio` task under ASGI, so a context
 # variable that's set there never reaches the view. Django's ASGI handler enters a `ThreadSensitiveContext`
 # for each request before that, which the receivers, the view, and `request_finished` can all see.
 _asgi_queues: WeakKeyDictionary[ThreadSensitiveContext, RequestQueue | None] = WeakKeyDictionary()
