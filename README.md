@@ -89,6 +89,64 @@ When there is no current request, `schedule()` starts the function straight away
 - threads started by a view with `threading.Thread`, because Python doesn't tell them which request they belong to (use `contextvars.copy_context().run` as the thread's target, or `asgiref`'s `sync_to_async`, to wait for the request)
 - views called by Django's `AsyncClient` in tests, only for Django 5.0 to 6.0 (requests from an ASGI server and from `Client` are not affected)
 
+## Django Tasks 📋
+
+Django 6.0 added a [tasks framework](https://docs.djangoproject.com/en/stable/topics/tasks/). `dj-raincheck` includes a backend for it, so you can write ordinary Django tasks and have them run after the current request/response lifecycle. `@raincheck` isn't needed for these, and keeps working for all versions of Django.
+
+1. Add `dj_raincheck` to your `INSTALLED_APPS` and use its backend in `settings.py`.
+
+```python
+# settings.py
+
+INSTALLED_APPS = (
+    ...
+    "dj_raincheck",
+)
+
+TASKS = {"default": {"BACKEND": "dj_raincheck.backends.RaincheckBackend"}}
+```
+
+2. Create a task.
+
+```python
+# tasks.py
+
+from django.core.mail import send_mail
+from django.tasks import task
+
+from .models import Order
+
+@task
+def send_receipt(order_id: int) -> None:
+    order = Order.objects.get(id=order_id)
+    send_mail("Your receipt", order.receipt, "me@example.com", [order.email])
+```
+
+3. Enqueue the task in view code. `await send_receipt.aenqueue(order.id)` works in async views.
+
+```python
+# views.py
+
+from .tasks import send_receipt
+
+def checkout(request):
+    order = Order.objects.create(...)
+    send_receipt.enqueue(order.id)
+
+    return render(...)
+```
+
+Everything above about [transactions](#transactions) and running [outside of a request](#outside-of-a-request-) is the same for tasks, and so are the settings below.
+
+### Limits
+
+- Arguments and return values have to be JSON-friendly, so pass an ID instead of a model instance.
+- Tasks can't be delayed with `run_after` or have a `priority`. Django raises `InvalidTask` for either one.
+- Results can't be looked up later. `enqueue()` returns a result that always has the `READY` status and doesn't change when the task runs. To know how a task went, use Django's [`task_finished`](https://docs.djangoproject.com/en/stable/ref/signals/#django.tasks.signals.task_finished) signal or its `django.tasks` logger, which logs failures. The exception is `RAINCHECK_IMMEDIATE`, where the task is already done, so the returned result has its status, return value and errors.
+- Tasks aren't persisted, so any that haven't finished are lost if the process dies. They aren't retried either.
+
+When you outgrow these limits, you can switch to a backend that stores tasks in a database by changing `TASKS`. The tasks and the code that enqueues them can stay the same.
+
 ## Settings ⚙️
 
 ### `RAINCHECK_RUN_ASYNC`
@@ -101,7 +159,7 @@ NOTE: This is primarily for debugging purposes. When set to `False`, Django will
 
 `False` by default. Set to `True` to execute scheduled functions immediately when `schedule()` is called, rather than queuing them to run after the response is completed.
 
-NOTE: When set to `True`, functions will execute synchronously during the request/response cycle.
+NOTE: When set to `True`, functions will execute synchronously during the request/response cycle. An exception in a function is raised by `schedule()`, but an exception in a Django task is stored on the result that `enqueue()` returns.
 
 ## How does this work? ✨
 

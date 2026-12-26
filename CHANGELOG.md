@@ -1,5 +1,6 @@
 # 0.6.0
 
+- Add `dj_raincheck.backends.RaincheckBackend`, which runs [Django tasks](https://docs.djangoproject.com/en/stable/topics/tasks/) after the current request. It needs Django 6.0+.
 - Fix scheduled functions running too early when requests overlap. Each request now has its own queue, so a function only waits for the request that scheduled it.
 - Fix database connections being left open by the threads that run scheduled functions.
 - Fix functions that are scheduled outside of a request (e.g. in a management command) never running. They now start straight away.
