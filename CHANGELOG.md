@@ -4,6 +4,7 @@
 
 - **Breaking:** Remove support for Python 3.10.
 - **Breaking:** Remove support for Django before 5.2.
+- Add support for Python 3.15.
 
 ## 0.6.0
 
