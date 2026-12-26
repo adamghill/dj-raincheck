@@ -87,11 +87,11 @@ When there is no current request, `schedule()` starts the function straight away
 - scheduled functions that schedule another function
 - `asyncio` tasks that are still running after their request has finished
 - threads started by a view with `threading.Thread`, because Python doesn't tell them which request they belong to (use `contextvars.copy_context().run` as the thread's target, or `asgiref`'s `sync_to_async`, to wait for the request)
-- views called by Django's `AsyncClient` in tests, only for Django 5.0 to 6.0 (requests from an ASGI server and from `Client` are not affected)
+- views called by Django's `AsyncClient` in tests, only for Django 5.2 and 6.0 (requests from an ASGI server and from `Client` are not affected)
 
 ## Django Tasks 📋
 
-Django 6.0 added a [tasks framework](https://docs.djangoproject.com/en/stable/topics/tasks/). `dj-raincheck` includes a backend for it, so you can write ordinary Django tasks and have them run after the current request/response lifecycle. `@raincheck` isn't needed for these, and keeps working for all versions of Django.
+Django 6.0 added a [tasks framework](https://docs.djangoproject.com/en/stable/topics/tasks/). `dj-raincheck` includes a backend for it, so you can write ordinary Django tasks and have them run after the current request/response lifecycle. `@raincheck` isn't needed for these, and also works with Django 5.2.
 
 1. Add `dj_raincheck` to your `INSTALLED_APPS` and use its backend in `settings.py`.
 

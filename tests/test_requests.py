@@ -68,9 +68,6 @@ def test_wsgi_overlapping_requests(set_view):
 
 @pytest.mark.parametrize("is_async", [True, False])
 def test_asgi_overlapping_requests(set_view, is_async):
-    if not is_async and django.VERSION < (4, 0):
-        pytest.skip("Django 3.2 runs all sync views in one thread, so they can't overlap")
-
     async def run():
         loop = asyncio.get_running_loop()
         scheduled = asyncio.Event()
@@ -188,7 +185,6 @@ def test_wsgi_streaming(set_view):
     assert sorted(ran) == ["stream", "view"]
 
 
-@pytest.mark.skipif(django.VERSION < (4, 2), reason="Async streaming was added in Django 4.2")
 def test_asgi_streaming(set_view):
     ran_while_streaming = []
 
@@ -322,7 +318,6 @@ def test_client_in_view(set_view):
     assert sorted(ran) == ["fast", "outer after", "outer before"]
 
 
-@pytest.mark.skipif(django.VERSION < (5, 0), reason="Disconnects are handled since Django 5.0")
 def test_asgi_client_disconnects(set_view):
     """The view is cancelled, and what it had scheduled still runs."""
 
@@ -359,7 +354,7 @@ def test_client_streaming(client, set_view):
 
 
 @pytest.mark.skipif(
-    (5, 0) <= django.VERSION < (6, 1),
+    django.VERSION < (6, 1),
     reason="These versions don't share anything between the `request_started` receivers and an `AsyncClient` view",
 )
 def test_async_client(set_view):
