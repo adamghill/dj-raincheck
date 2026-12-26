@@ -17,6 +17,8 @@ def pytest_configure():
                 "TEST": {"NAME": str(Path(tempfile.mkdtemp()) / "test.sqlite3")},
             }
         },
+        # Only used by Django 6.0+
+        TASKS={"default": {"BACKEND": "dj_raincheck.backends.RaincheckBackend"}},
         TEMPLATES=[
             {
                 "BACKEND": "django.template.backends.django.DjangoTemplates",
