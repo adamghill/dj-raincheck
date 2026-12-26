@@ -1,38 +1,19 @@
+# Python
+.venv/
+__pycache__/
 *.py[cod]
+*.egg-info/
+dist/
+build/
 
-# C extensions
-*.so
-
-# Packages
-*.egg
-*.egg-info
-dist
-build
-eggs
-parts
-bin
-var
-sdist
-develop-eggs
-.installed.cfg
-lib
-lib64
-
-# Installer logs
-pip-log.txt
-
-# Unit test / coverage reports
+# tooling
+.nox/
+.pytest_cache/
+.ruff_cache/
+.cache/
 .coverage
-.tox
-nosetests.xml
+.coverage.*
 
-# Translations
-*.mo
-
-# Mr Developer
-.mr.developer.cfg
-.project
-.pydevproject
-.venv
-.env
-*.sublime-*
+# editor
+.idea/
+.vscode/

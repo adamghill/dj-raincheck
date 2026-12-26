@@ -133,7 +133,7 @@ class RaincheckBackend(BaseTaskBackend):
             )
         except KeyboardInterrupt:
             raise
-        except BaseException as e:
+        except BaseException as e:  # noqa: BLE001 - any failure of a task goes on its result
             exception_type = type(e)
             task_result.errors.append(
                 TaskError(

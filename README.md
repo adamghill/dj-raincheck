@@ -59,7 +59,7 @@ def index(request):
 class IndexView(View):
     def get(self, request, *args, **kwargs):
         ...
-        
+
         send_email.schedule('customer@example.com', 'Confirm Signup', body)
 
         return render(...)
@@ -187,3 +187,7 @@ Please make a PR for other production webservers with your findings.
 ## Inspiration 🙏
 
 - Forked from [django-after-response](https://github.com/defrex/django-after-response)
+
+## License
+
+[MIT](LICENSE)

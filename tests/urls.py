@@ -4,7 +4,7 @@ from django.views.generic import View
 
 
 class TestView(View):
-    def get(self, request, *args, **kwargs):  # noqa: ARG002
+    def get(self, request, *args, **kwargs):
         return HttpResponse()
 
 

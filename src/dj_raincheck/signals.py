@@ -4,14 +4,14 @@ from dj_raincheck.runner import run_function
 from dj_raincheck.store import finish_queue, start_queue
 
 
-def start_request_queue(sender, **kwargs) -> None:  # noqa: ARG001
+def start_request_queue(sender, **kwargs) -> None:
     """Give each request its own queue when the `request_started` signal is fired."""
 
     # WSGI requests have an `environ` instead
     start_queue(is_asgi="scope" in kwargs)
 
 
-def execute_all_queued_functions(sender, **kwargs) -> None:  # noqa: ARG001
+def execute_all_queued_functions(sender, **kwargs) -> None:
     """Process all functions in the request's queue after the `request_finished` signal is fired,
     which happens after the HTTP response has been sent.
 
