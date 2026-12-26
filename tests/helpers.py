@@ -6,7 +6,7 @@ TIMEOUT = 10
 
 
 def join_raincheck_threads():
-    """Wait for all of the threads that `dj-raincheck` started, and any that those threads started."""
+    """Wait for all of the threads that `dj-raincheck` started, and any that those started."""
 
     while threads := [t for t in threading.enumerate() if t.name == "dj-raincheck"]:
         for thread in threads:

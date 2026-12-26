@@ -12,12 +12,12 @@ ScheduledFunction = tuple[Callable, tuple[Any, ...], dict[str, Any]]
 class RequestQueue:
     """The functions to be executed after one request's response is sent.
 
-    The code that a request runs can be spread over several threads and `asyncio` tasks. Each one gets
-    a copy of the request's context, but they all share this object.
+    The code that a request runs can be spread over several threads and `asyncio` tasks. Each one
+    gets a copy of the request's context, but they all share this object.
 
-    NOTE: Don't add `__eq__` or make this a `list` or `deque`. `asgiref` can skip copying a context variable
-    back from another thread when the old and new values are equal, so a new, empty queue would be ignored if
-    the current queue was also empty.
+    NOTE: Don't add `__eq__` or make this a `list` or `deque`. `asgiref` can skip copying a context
+    variable back from another thread when the old and new values are equal, so a new, empty queue
+    would be ignored if the current queue was also empty.
     """
 
     def __init__(self, parent: "RequestQueue | None" = None):
@@ -47,14 +47,16 @@ class RequestQueue:
 
 _current_queue: ContextVar[RequestQueue | None] = ContextVar("dj_raincheck_queue", default=None)
 
-# Django 5.2 and 6.0 run `request_started` receivers in their own `asyncio` task under ASGI, so a context
-# variable that's set there never reaches the view. Django's ASGI handler enters a `ThreadSensitiveContext`
-# for each request before that, which the receivers, the view, and `request_finished` can all see.
+# Django 5.2 and 6.0 run `request_started` receivers in their own `asyncio` task under ASGI, so a
+# context variable that's set there never reaches the view. Django's ASGI handler enters a
+# `ThreadSensitiveContext` for each request before that, which the receivers, the view, and
+# `request_finished` can all see.
 _asgi_queues: WeakKeyDictionary[ThreadSensitiveContext, RequestQueue | None] = WeakKeyDictionary()
 
 
 def _get_asgi_context() -> ThreadSensitiveContext | None:
-    # `thread_sensitive_context` isn't documented by `asgiref`, so manage without it if it's ever removed
+    # `thread_sensitive_context` isn't documented by `asgiref`, so manage without it if it's ever
+    # removed
     context_var = getattr(SyncToAsync, "thread_sensitive_context", None)
 
     return context_var.get(None) if context_var else None
@@ -72,8 +74,8 @@ def _get_current_queue() -> RequestQueue | None:
 def start_queue(*, is_asgi: bool = False) -> None:
     """Start a queue for a new request.
 
-    The request that is already current, if any, can be one that this request is nested in (e.g. a view which
-    uses Django's test client), so it's kept until this one finishes.
+    The request that is already current, if any, can be one that this request is nested in (e.g. a
+    view which uses Django's test client), so it's kept until this one finishes.
     """
 
     queue = RequestQueue(parent=_get_current_queue())
@@ -96,14 +98,18 @@ def finish_queue() -> list[ScheduledFunction]:
     if (asgi_context := _get_asgi_context()) and _asgi_queues.get(asgi_context) is queue:
         _asgi_queues[asgi_context] = queue.parent
 
-    # Requests on one connection can be started from each other's context, so don't hold on to all of them
+    # Requests on one connection can be started from each other's context, so don't hold on to all
+    # of them
     queue.parent = None
 
     return queue.close()
 
 
 def add_to_queue(function: ScheduledFunction) -> bool:
-    """Add a function to the current request's queue. Returns `False` if there is no request to wait for."""
+    """Add a function to the current request's queue.
+
+    Returns `False` if there is no request to wait for.
+    """
 
     queue = _get_current_queue()
 

@@ -48,7 +48,7 @@ dev-dependencies = [
 src = ["src"]
 exclude = []
 target-version = "py311"
-line-length = 120
+line-length = 100
 lint.select = [
   "A",
   "ARG",

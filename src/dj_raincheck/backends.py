@@ -1,4 +1,7 @@
-"""A backend for Django's tasks framework. It needs Django 6.0+, so nothing else in this package imports it."""
+"""A backend for Django's tasks framework.
+
+It needs Django 6.0+, so nothing else in this package imports it.
+"""
 
 from dataclasses import replace
 from traceback import format_exception
@@ -24,8 +27,8 @@ NOT_INSTALLED_MESSAGE = "'dj_raincheck' must be in INSTALLED_APPS"
 def _update_result(task_result: TaskResult, **fields: Any) -> None:
     """Set fields on a result.
 
-    Results are frozen, and Django has no public way for a backend to update one or to set its return value
-    (`_return_value`). This does the same as the backends that are included in Django.
+    Results are frozen, and Django has no public way for a backend to update one or to set its
+    return value (`_return_value`). This does the same as the backends that are included in Django.
     """
 
     for name, value in fields.items():
@@ -33,12 +36,16 @@ def _update_result(task_result: TaskResult, **fields: Any) -> None:
 
 
 class RaincheckBackend(BaseTaskBackend):
-    """Runs tasks after the response of the request that enqueued them, like `schedule()` does for functions."""
+    """Runs tasks after the response of the request that enqueued them.
+
+    This is what `schedule()` does for functions.
+    """
 
     supports_defer = False
     supports_async_task = True
     supports_get_result = False
-    # Tasks each start in their own thread at about the same time, so there is no order to prioritize
+    # Tasks each start in their own thread at about the same time, so there is no order to
+    # prioritize
     supports_priority = False
 
     def __init__(self, alias: str, params: dict[str, Any]):
@@ -52,7 +59,10 @@ class RaincheckBackend(BaseTaskBackend):
             messages.append(
                 checks.Error(
                     NOT_INSTALLED_MESSAGE,
-                    hint=f"The '{self.alias}' backend in TASKS needs it to know when a request has finished.",
+                    hint=(
+                        f"The '{self.alias}' backend in TASKS needs it to know when a request has "
+                        "finished."
+                    ),
                     id="dj_raincheck.E001",
                 )
             )
@@ -60,11 +70,11 @@ class RaincheckBackend(BaseTaskBackend):
         return messages
 
     def enqueue(self, task: Task, args: Any, kwargs: Any) -> TaskResult:
-        """Queue up a task to be executed after the current request, or now if there is no current request.
+        """Queue up a task to run after the current request, or now if there is no current request.
 
-        The returned result is a copy that stays as it was when the task was enqueued, because the original is
-        updated by another thread. With `RAINCHECK_IMMEDIATE`, the task is already done so its actual result
-        is returned.
+        The returned result is a copy that stays as it was when the task was enqueued, because the
+        original is updated by another thread. With `RAINCHECK_IMMEDIATE`, the task is already done
+        so its actual result is returned.
         """
 
         # Without the app no request has a queue, so tasks would run too early
@@ -107,7 +117,10 @@ class RaincheckBackend(BaseTaskBackend):
         started_at = timezone.now()
 
         _update_result(
-            task_result, status=TaskResultStatus.RUNNING, started_at=started_at, last_attempted_at=started_at
+            task_result,
+            status=TaskResultStatus.RUNNING,
+            started_at=started_at,
+            last_attempted_at=started_at,
         )
         task_result.worker_ids.append(self.worker_id)
         task_started.send(type(self), task_result=task_result)
@@ -115,7 +128,9 @@ class RaincheckBackend(BaseTaskBackend):
         context = [TaskContext(task_result=task_result)] if task.takes_context else []
 
         try:
-            return_value = normalize_json(task.call(*context, *task_result.args, **task_result.kwargs))
+            return_value = normalize_json(
+                task.call(*context, *task_result.args, **task_result.kwargs)
+            )
         except KeyboardInterrupt:
             raise
         except BaseException as e:
@@ -127,7 +142,8 @@ class RaincheckBackend(BaseTaskBackend):
                 )
             )
             _update_result(task_result, finished_at=timezone.now(), status=TaskResultStatus.FAILED)
-            # Send this while handling the exception, because Django's receiver logs the current exception
+            # Send this while handling the exception, because Django's receiver logs the current
+            # exception
             task_finished.send(type(self), task_result=task_result)
         else:
             _update_result(
