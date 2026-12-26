@@ -10,7 +10,14 @@ from django.core.handlers.asgi import ASGIHandler
 from django.core.handlers.wsgi import WSGIHandler
 from django.http import HttpResponse, StreamingHttpResponse
 from django.test import AsyncClient, Client
-from tests.helpers import TIMEOUT, asgi_request, join_raincheck_threads, start_response, wsgi_environ, wsgi_request
+from tests.helpers import (
+    TIMEOUT,
+    asgi_request,
+    join_raincheck_threads,
+    start_response,
+    wsgi_environ,
+    wsgi_request,
+)
 
 from dj_raincheck import raincheck
 
@@ -114,7 +121,7 @@ def test_asgi_overlapping_requests(set_view, is_async):
 
 
 def test_asgi_requests_that_share_a_context(set_view):
-    """Some servers start a request from within the one before it, which hands on that request's context."""
+    """Some servers start a request from within the one before it, which hands on its context."""
 
     async def run():
         loop = asyncio.get_running_loop()
@@ -124,7 +131,8 @@ def test_asgi_requests_that_share_a_context(set_view):
             return fast_view(request)
 
         async def outer_view(request):
-            # Nothing is scheduled yet, so both requests have an empty queue when the inner one starts
+            # Nothing is scheduled yet, so both requests have an empty queue when the inner one
+            # starts
             await loop.create_task(asgi_request(handler, "/1/"))
             await sync_to_async(join_raincheck_threads)()
             inner.extend(ran)
@@ -355,7 +363,7 @@ def test_client_streaming(client, set_view):
 
 @pytest.mark.skipif(
     django.VERSION < (6, 1),
-    reason="These versions don't share anything between the `request_started` receivers and an `AsyncClient` view",
+    reason="`request_started` receivers share nothing with an `AsyncClient` view before Django 6.1",
 )
 def test_async_client(set_view):
     async def view(request):

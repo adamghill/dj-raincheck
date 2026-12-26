@@ -36,7 +36,11 @@ def signals():
     sent = []
     receivers = {}
 
-    for name, signal in (("enqueued", task_enqueued), ("started", task_started), ("finished", task_finished)):
+    for name, signal in (
+        ("enqueued", task_enqueued),
+        ("started", task_started),
+        ("finished", task_finished),
+    ):
 
         def receiver(sender, task_result, name=name, **kwargs):
             sent.append((name, sender, task_result.status, task_result))
@@ -214,7 +218,8 @@ def test_enqueued_result_does_not_change(finished):
 
 
 @pytest.mark.parametrize(
-    ("func", "error"), [("fail", ValueError), ("exit_process", SystemExit), ("return_object", TypeError)]
+    ("func", "error"),
+    [("fail", ValueError), ("exit_process", SystemExit), ("return_object", TypeError)],
 )
 def test_failure(finished, caplog, func, error):
     getattr(tasks, func).enqueue()
