@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
 [project]
 name = "dj-raincheck"
 authors = [
@@ -7,7 +11,7 @@ authors = [
 version = "0.6.0"
 description = "Simple asynchronous execution for Django"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = { text = "MIT" }
 requires-python = ">=3.11"
 keywords = [
   "django",
@@ -16,12 +20,15 @@ keywords = [
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
     "Framework :: Django",
     "Framework :: Django :: 5.2",
     "Framework :: Django :: 6.0",
     "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -33,80 +40,26 @@ dependencies = [
 ]
 
 [project.urls]
-homepage = "https://github.com/adamghill/dj-raincheck/"
-repository = "https://github.com/adamghill/dj-raincheck.git"
+Homepage = "https://github.com/adamghill/dj-raincheck"
+Source = "https://github.com/adamghill/dj-raincheck"
+Issues = "https://github.com/adamghill/dj-raincheck/issues"
+Changelog = "https://github.com/adamghill/dj-raincheck/blob/main/CHANGELOG.md"
 
-[tool.uv]
-dev-dependencies = [
-  "pytest < 9",
-  "pytest-django >= 0",
-  "pytest-cov >= 0",
-  "mypy >= 0",
+[dependency-groups]
+dev = [
+    "ruff",
+    "ty",
+    "nox",
+    "pytest",
+    "pytest-cov",
+    "pytest-django>=4.9",
 ]
 
-[tool.ruff]
-src = ["src"]
-exclude = []
-target-version = "py311"
-line-length = 100
-lint.select = [
-  "A",
-  "ARG",
-  "B",
-  "C",
-  "DTZ",
-  "E",
-  "EM",
-  "F",
-  "FBT",
-  "I",
-  "ICN",
-  "ISC",
-  "N",
-  "PLC",
-  "PLE",
-  "PLR",
-  "PLW",
-  "Q",
-  "RUF",
-  "S",
-  "T",
-  "TID",
-  "UP",
-  "W",
-  "YTT",
-]
-lint.ignore = [
-  # Allow non-abstract empty methods in abstract base classes
-  "B027",
-  # Allow boolean positional values in function calls, like `dict.get(... True)`
-  "FBT003",
-  # Ignore checks for possible passwords
-  "S105", "S106", "S107",
-  # Ignore complexity
-  "C901", "PLR0911", "PLR0912", "PLR0913", "PLR0915",
-  # Ignore unused variables
-  "F841",
-   # Ignore exception strings
-  "EM101", "EM102",
-]
-lint.unfixable = [
-  # Don't touch unused imports
-  "F401",
-]
+[tool.hatch.build.targets.wheel]
+packages = ["src/dj_raincheck"]
 
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.lint.isort]
-known-first-party = ["dj_raincheck"]
-
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "all"
-
-[tool.ruff.lint.per-file-ignores]
-# Tests can use magic values, assertions, and relative imports
-"tests/**/*" = ["PLR2004", "S101", "TID252", "ARG001"]
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "conftest.py", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 addopts = "--quiet --failed-first -p no:warnings --no-migrations -m \"not slow\""
@@ -127,12 +80,44 @@ skip_covered = true
 skip_empty = true
 sort = "cover"
 
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
-ignore_missing_imports = true
+[tool.ruff]
+src = ["src", "tests"]
+line-length = 100
 
-[build-system]
-requires = ["uv_build>=0.8.12,<0.9.0"]
-build-backend = "uv_build"
+[tool.ruff.lint]
+# The shared rule set (django-lib-conventions). Keep it the same in every library.
+select = [
+    "E", "F", "W", "I", "UP", "B", "SIM", "C4", "PIE", "FURB", "PERF", "RUF",
+    "A",    # shadowing builtins
+    "BLE",  # `except Exception` needs `# noqa: BLE001 - <why>`
+    "ERA",  # commented-out code
+    "PT",   # pytest
+    "S",    # security: review each hit, `# noqa: Sxxx - <why>` if intended
+    "T20",  # print()
+    "PLE", "PLW", "PLR5501",
+]
+ignore = [
+    "E501",     # the formatter decides line length
+    "PLW0603",  # install state and kill switches are module globals on purpose
+    "RUF005",   # `a + [b]` vs `[*a, b]`: style only
+    "RUF012",   # Django declares class-level lists and dicts (Meta, settings-like classes)
+    "PT006",    # parametrize names as a string: style only
+    "PT018",    # one assert per condition: style only
+    "S101",     # assert
+    "PLW0108",  # `lambda: f(x).g()` -> `f(x).g` would run f(x) early
+    "FURB157",  # Decimal("1") vs Decimal(1): string forms keep Decimal("1") / Decimal("1.0") side by side
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E402", "S", "T20", "BLE001", "PLW", "PERF", "RUF001"]
+
+[tool.ty.src]
+# Package code only: tests lean on Django's dynamic attributes, which ty can't see.
+include = ["src"]
+
+[tool.ty.environment]
+python = ".venv"
+
+[tool.django-lib-conventions.skip]
+LICENSE = "a fork of django-after-response, so its copyright (2013 defrex) stays above ours"
+bench = "it makes no claim about speed: a benchmark would only time how long Python takes to start a thread"

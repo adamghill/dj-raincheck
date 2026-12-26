@@ -6,4 +6,4 @@ class RaincheckConfig(AppConfig):
     label = "dj_raincheck"
 
     def ready(self):
-        from dj_raincheck import signals  # noqa: F401, PLC0415
+        from dj_raincheck import signals  # noqa: F401

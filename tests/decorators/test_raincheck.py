@@ -59,7 +59,6 @@ def test_docstring(settings):
     @raincheck(blob=1)
     def func():
         """This is a docstring"""
-        pass
 
     expected = "This is a docstring"
     actual = func.__doc__

@@ -95,7 +95,7 @@ def test_scheduled_function_schedules_another():
 
 
 def test_process_waits_before_it_exits():
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [sys.executable, "-c", COMMAND], capture_output=True, text=True, timeout=TIMEOUT, check=True
     )
 
