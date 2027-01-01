@@ -52,7 +52,7 @@ dev = [
     "ruff",
     "ty",
     "nox",
-    "pytest",
+    "pytest>=9",
     "pytest-cov",
     "pytest-django>=4.9",
     "typeguard>=4",
@@ -64,8 +64,17 @@ packages = ["src/dj_raincheck"]
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "conftest.py", "CHANGELOG.md"]
 
-[tool.pytest.ini_options]
-addopts = "--quiet --failed-first -p no:warnings --no-migrations -m \"not slow\" --typeguard-packages=dj_raincheck"
+[tool.pytest]
+addopts = [
+    "--quiet",
+    "--failed-first",
+    "-p",
+    "no:warnings",
+    "--no-migrations",
+    "-m",
+    "not slow",
+    "--typeguard-packages=dj_raincheck",
+]
 testpaths = [
     "tests"
 ]
